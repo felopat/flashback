@@ -1,0 +1,22 @@
+{
+  "title": "EC2 Flask & Gunicorn 504 Timeout Fix",
+  "updated_at": "2026-10-15T14:22:00Z",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Our Flask API on EC2 keeps returning 504 Gateway Timeout through Nginx whenever the report endpoint runs longer than 30 seconds."
+    },
+    {
+      "role": "assistant",
+      "content": "Both Gunicorn and Nginx default to 30-second or 60-second timeouts. Update your systemd unit to pass `--timeout 120 --workers 3` to Gunicorn, and set `proxy_read_timeout 120s;` in `/etc/nginx/sites-available/flask_api`."
+    },
+    {
+      "role": "user",
+      "content": "I tested with curl using `Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.syntheticTestToken987654` and also verified our OpenAI webhook key `sk-proj-syntheticTestKey1234567890abcd` is loaded from `/etc/flask_api.env`."
+    },
+    {
+      "role": "assistant",
+      "content": "Good catch. Keep secrets out of the systemd unit file and reference `EnvironmentFile=/etc/flask_api.env` instead. After editing Nginx, run `sudo nginx -t && sudo systemctl reload nginx && sudo systemctl restart flask_api`."
+    }
+  ]
+}

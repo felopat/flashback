@@ -1,0 +1,22 @@
+{
+  "title": "PostgreSQL pgvector HNSW Index Setup",
+  "updated_at": "2026-11-10T09:45:00Z",
+  "messages": [
+    {
+      "role": "user",
+      "content": "We are migrating our 1536-dim embeddings table to PostgreSQL with pgvector. Should we use IVFFlat or HNSW?"
+    },
+    {
+      "role": "assistant",
+      "content": "Use HNSW with `vector_cosine_ops` for better recall without needing a separate training step. Run `CREATE EXTENSION IF NOT EXISTS vector;` and create the index with `CREATE INDEX ON documents USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64);`."
+    },
+    {
+      "role": "user",
+      "content": "Got it. In staging we are connecting via `postgresql://vec_admin:Sup3rS3cretDBPass!@db.internal:5432/embeddings`."
+    },
+    {
+      "role": "assistant",
+      "content": "For query-time tuning, set `SET hnsw.ef_search = 100;` inside your search transaction when you need higher recall on filtered queries."
+    }
+  ]
+}
